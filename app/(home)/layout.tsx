@@ -4,11 +4,17 @@ import Footer from "./_components/footer";
 
 function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex flex-col h-full w-full min-h-screen">
+    <main
+      style={{
+        backgroundImage:
+          "radial-gradient(120% 120% at 50% 0%, hsl(var(--background)) 50%, hsl(var(--primary)))",
+      }}
+      className="flex flex-col w-full min-h-screen"
+    >
       <MaxWidthWrapper>
         <Navbar />
       </MaxWidthWrapper>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 flex flex-col justify-center">{children}</div>
       <MaxWidthWrapper>
         <Footer />
       </MaxWidthWrapper>

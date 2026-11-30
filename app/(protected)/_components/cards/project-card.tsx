@@ -25,7 +25,7 @@ function ProjectCard({ project }: ProjectCardProps) {
     <Card className="relative h-fit group overflow-hidden">
       <CardHeader>
         <div className="flex justify-between items-start">
-          <CardTitle>{project.title}</CardTitle>
+          <CardTitle className="text-balance">{project.title}</CardTitle>
           <Badge variant={userRole === "ADMIN" ? "default" : "secondary"}>
             {userRole}
           </Badge>
@@ -35,11 +35,11 @@ function ProjectCard({ project }: ProjectCardProps) {
         </CardDescription>
       </CardHeader>
       <CardFooter>
-        <Link href={`/dashboard/project/${project.id}`} passHref>
-          <Button>View Project</Button>
-        </Link>
+        <Button asChild>
+          <Link href={`/dashboard/project/${project.id}`}>View Project</Link>
+        </Button>
       </CardFooter>
-      <div className="hidden dark:block absolute pointer-events-none group-hover:rotate-2 transition ease-in-out duration-300 w-full aspect-square bg-primary left-0 right-0 top-[98%] blur-xl rounded-full" />
+      <div className="hidden dark:block absolute pointer-events-none group-hover:rotate-2 transition-transform ease-out duration-300 w-full aspect-square bg-primary left-0 right-0 top-[98%] blur-xl rounded-full" />
     </Card>
   );
 }

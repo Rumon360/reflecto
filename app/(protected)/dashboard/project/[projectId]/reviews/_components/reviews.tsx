@@ -16,15 +16,9 @@ import {
   TableBody,
   TableRow,
   TableCell,
+  TableHead,
 } from "@/components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Review } from "@prisma/client";
@@ -61,6 +55,7 @@ function Reviews({ projectId }: Props) {
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
+    setPage(1);
   };
 
   return (
@@ -89,19 +84,22 @@ function Reviews({ projectId }: Props) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Email</TableCell>
-              <TableCell>Rating</TableCell>
-              <TableCell>Review</TableCell>
-              <TableCell>Date</TableCell>
-              <TableCell className="text-right">View</TableCell>
+              <TableHead>Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Rating</TableHead>
+              <TableHead>Review</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead className="text-right">View</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center p-6">
-                  Loading
+                <TableCell
+                  colSpan={6}
+                  className="text-center p-6 text-muted-foreground"
+                >
+                  Loading reviews…
                 </TableCell>
               </TableRow>
             ) : data && data.reviews && data.reviews.length > 0 ? (
@@ -109,13 +107,13 @@ function Reviews({ projectId }: Props) {
                 <TableRow key={review.id}>
                   <TableCell>{review.name || "N/A"}</TableCell>
                   <TableCell>{review.email || "N/A"}</TableCell>
-                  <TableCell>{review.rating || "N/A"}</TableCell>
+                  <TableCell className="tabular-nums">{review.rating || "N/A"}</TableCell>
                   <TableCell className="overflow-hidden">
                     <span className="line-clamp-1 max-w-xs">
                       {review.description || "N/A"}
                     </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="tabular-nums">
                     {review.createdAt
                       ? new Date(review.createdAt).toLocaleDateString()
                       : "N/A"}
@@ -131,8 +129,13 @@ function Reviews({ projectId }: Props) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-4">
-                  No reviews found.
+                <TableCell
+                  colSpan={6}
+                  className="text-center py-10 text-muted-foreground"
+                >
+                  {debouncedQuery
+                    ? `No reviews match "${debouncedQuery}".`
+                    : "No reviews yet. Share your review link to start collecting feedback."}
                 </TableCell>
               </TableRow>
             )}
@@ -142,57 +145,32 @@ function Reviews({ projectId }: Props) {
         data?.totalPages &&
         data.totalPages > 0 &&
         data.reviews.length > 0 ? (
-          <Pagination className="mt-4">
-            <PaginationContent>
-              <PaginationPrevious
-                onClick={() => {
-                  if (page > 1) {
-                    handlePageChange(page - 1);
-                  }
-                }}
-              />
-              {page > 1 && (
-                <PaginationItem>
-                  <PaginationLink onClick={() => handlePageChange(1)}>
-                    1
-                  </PaginationLink>
-                </PaginationItem>
-              )}
-              {page > 2 && (
-                <PaginationItem>
-                  <PaginationLink>...</PaginationLink>
-                </PaginationItem>
-              )}
-              {page > 1 && page < data.totalPages && (
-                <PaginationItem>
-                  <PaginationLink onClick={() => handlePageChange(page)}>
-                    {page}
-                  </PaginationLink>
-                </PaginationItem>
-              )}
-              {page < data.totalPages - 1 && (
-                <PaginationItem>
-                  <PaginationLink>...</PaginationLink>
-                </PaginationItem>
-              )}
-              {page < data.totalPages && (
-                <PaginationItem>
-                  <PaginationLink
-                    onClick={() => handlePageChange(data.totalPages)}
-                  >
-                    {data.totalPages}
-                  </PaginationLink>
-                </PaginationItem>
-              )}
-              <PaginationNext
-                onClick={() => {
-                  if (data?.hasNextPage) {
-                    handlePageChange(page + 1);
-                  }
-                }}
-              />
-            </PaginationContent>
-          </Pagination>
+          <nav
+            aria-label="Pagination"
+            className="mt-4 flex items-center justify-center gap-3"
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => handlePageChange(page - 1)}
+            >
+              <ChevronLeft />
+              Previous
+            </Button>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              Page {page} of {data.totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!data.hasNextPage}
+              onClick={() => handlePageChange(page + 1)}
+            >
+              Next
+              <ChevronRight />
+            </Button>
+          </nav>
         ) : null}
       </div>
     </div>

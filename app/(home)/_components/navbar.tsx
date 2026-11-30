@@ -19,7 +19,7 @@ async function Navbar() {
           <UserMenu />
         ) : (
           <Button asChild>
-            <Link href={"/login"}>Get Started</Link>
+            <Link href={"/login"}>Sign in</Link>
           </Button>
         )}
       </div>

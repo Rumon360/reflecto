@@ -29,18 +29,18 @@ function ProjectStat({ reviews }: Props) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
           <Star className="h-6 w-6 text-yellow-400 fill-yellow-400" />
-          <span className="ml-2 text-2xl font-bold">{averageRating} / 5</span>
+          <span className="ml-2 text-2xl font-bold tabular-nums">{averageRating} / 5</span>
         </div>
-        <span className="text-sm text-gray-500">{totalReviews} Reviews</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{totalReviews} Reviews</span>
       </div>
       <div className="grid grid-cols-1 gap-4 mt-4">
         <div className="flex justify-between bg-muted/40 border p-4 rounded-md shadow-sm">
           <span className="text-sm font-medium">Highest Rating:</span>
-          <span className="text-lg font-semibold ">{highestRating}</span>
+          <span className="text-lg font-semibold tabular-nums">{highestRating}</span>
         </div>
         <div className="flex justify-between bg-muted/40 border p-4  rounded-md shadow-sm">
           <span className="text-sm font-medium">Lowest Rating:</span>
-          <span className="text-lg font-semibold ">{lowestRating}</span>
+          <span className="text-lg font-semibold tabular-nums">{lowestRating}</span>
         </div>
       </div>
     </Card>
