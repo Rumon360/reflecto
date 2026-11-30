@@ -11,7 +11,7 @@ import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import Link from "next/link";
 import SignOutWrapper from "@/app/(auth)/_components/signOut-wrapper";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 function UserMenu() {
   const { data: session } = useSession();
   const profileImage = session?.user?.image || undefined;

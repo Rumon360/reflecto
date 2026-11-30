@@ -54,7 +54,6 @@ async function ProjectSettingsPage({ params }: ProjectSettingsPageProps) {
           token={project.token}
         />
       )}
-      {/* members */}
       <div className="pt-6">
         <div>
           <div className="flex w-full items-center justify-between mb-2">
@@ -69,7 +68,6 @@ async function ProjectSettingsPage({ params }: ProjectSettingsPageProps) {
           <MembersList members={members.data} />
         </div>
       </div>
-      {/* Danger zone */}
       <DangerZone projectId={project.id} />
     </div>
   );

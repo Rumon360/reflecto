@@ -1,10 +1,7 @@
-import NextAuth from "next-auth";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { prisma } from "@/lib/db";
-import authConfig from "./config";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { auth as betterAuthInstance } from "./server";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
-  session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60 },
-  ...authConfig,
+export const auth = cache(async () => {
+  return betterAuthInstance.api.getSession({ headers: headers() });
 });

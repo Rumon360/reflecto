@@ -6,7 +6,6 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { profileUpdateSchema } from "./update/schema";
-import { SubscriptionPlan } from "@prisma/client";
 
 export async function getProfile() {
   const session = await auth();
@@ -63,23 +62,9 @@ export async function profileCompletion(
       };
     }
 
-    await prisma.$transaction(async (prisma) => {
-      await prisma.user.update({
-        where: {
-          id: session.user.id,
-        },
-        data: {
-          username,
-          bio,
-          isProfileCompleted: true,
-        },
-      });
-      await prisma.subscription.create({
-        data: {
-          userId: session.user.id,
-          plan: SubscriptionPlan.FREE,
-        },
-      });
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: { username, bio, isProfileCompleted: true },
     });
 
     revalidatePath("/dashboard");
@@ -139,26 +124,3 @@ export const updateProfile = async (
     return { error: "Internal server error" };
   }
 };
-
-export async function getProfilePlan() {
-  const session = await auth();
-  if (!session) {
-    return { error: "Unauthorized" };
-  }
-  try {
-    const user = await prisma.user.findUnique({
-      where: {
-        id: session.user.id,
-      },
-      select: {
-        subscription: { select: { plan: true } },
-      },
-    });
-    const plan = user?.subscription?.plan;
-
-    return { data: plan };
-  } catch (error) {
-    console.log("ERROR_GETTING_PROFILE_PLAN", error);
-    return { error: "Internal server error" };
-  }
-}

@@ -34,7 +34,7 @@ async function Hero() {
               size={"lg"}
               className="text-base md:text-lg font-semibold"
             >
-              <Link href={"/login"}>Try it for free</Link>
+              <Link href={"/sign-up"}>Try it for free</Link>
             </Button>
           )}
         </div>

@@ -1,5 +1,4 @@
 import Hero from "./_components/hero";
-import PricingSection from "./_components/pricing";
 
 export default function Home() {
   return (
@@ -13,7 +12,6 @@ export default function Home() {
       >
         <Hero />
       </div>
-      <PricingSection />
     </main>
   );
 }

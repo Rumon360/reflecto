@@ -1,6 +1,5 @@
 import React from "react";
 import ProjectCard from "../_components/cards/project-card";
-import UpgradeCard from "../_components/cards/upgrade-card";
 import { getProjects } from "@/actions/project/get";
 import { redirect } from "next/navigation";
 
@@ -22,7 +21,6 @@ async function DashboardPage() {
           : data?.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
-        <UpgradeCard />
       </div>
     </main>
   );

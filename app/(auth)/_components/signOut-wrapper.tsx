@@ -1,9 +1,22 @@
 "use client";
-import { signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { signOut } from "@/lib/auth-client";
 
 function SignOutWrapper({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   return (
-    <button onClick={() => signOut({ redirectTo: "/login" })}>
+    <button
+      onClick={() =>
+        signOut({
+          fetchOptions: {
+            onSuccess: () => {
+              router.push("/login");
+              router.refresh();
+            },
+          },
+        })
+      }
+    >
       {children}
     </button>
   );

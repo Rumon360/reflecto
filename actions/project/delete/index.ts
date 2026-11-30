@@ -5,6 +5,7 @@ import { deleteProjectSchema } from "./schema";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { Role } from "@prisma/client";
+import { revalidatePath } from "next/cache";
 
 export async function deleteProject(data: z.infer<typeof deleteProjectSchema>) {
   const session = await auth();
@@ -43,6 +44,7 @@ export async function deleteProject(data: z.infer<typeof deleteProjectSchema>) {
         id: result.data.projectId,
       },
     });
+    revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
     console.log("Error deleting project", error);
