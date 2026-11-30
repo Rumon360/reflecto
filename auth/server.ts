@@ -84,6 +84,9 @@ export const auth = betterAuth({
 
   advanced: {
     cookiePrefix: "reflecto",
+    // Mongo ids are ObjectIds (@db.ObjectId + @default(auto())); let Prisma
+    // generate them instead of better-auth's 32-char random strings.
+    database: { generateId: false },
     backgroundTasks: { handler: (promise) => waitUntil(promise) },
     ipAddress: {
       ipAddressHeaders: ["x-real-ip", "x-forwarded-for"],
