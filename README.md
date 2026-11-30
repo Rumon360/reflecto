@@ -13,7 +13,7 @@ Reflecto is a free tool for collecting feedback. Create a project, share its rev
 ## Built with
 
 - **Next.js 14**, **Tailwind CSS** and **shadcn/ui**
-- **better-auth** for email and password sign-in, with emails sent by **Resend**
+- **better-auth** for email and password sign-in, with emails sent by **Brevo**
 - **Prisma** with **MongoDB**
 - **TanStack Query** for loading reviews
 - **Upstash** for rate limiting and **UploadThing** for images
