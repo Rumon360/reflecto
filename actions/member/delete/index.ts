@@ -43,6 +43,7 @@ export async function deleteMember(input: z.infer<typeof deleteMemberSchema>) {
       where: {
         id: memberId,
         projectId: projectId,
+        role: { not: Role.ADMIN },
       },
     });
 

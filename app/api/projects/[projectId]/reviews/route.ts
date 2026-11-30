@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
-import { ratelimit } from "@/lib/redis";
+import { getClientIp, reviewsApiRatelimit } from "@/lib/redis";
 
 const querySchema = z.object({
-  page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
 });
+
+const objectIdRegex = /^[a-f\d]{24}$/i;
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { projectId: string } }
 ) {
   try {
-    // apply rate limiting
-    const ip = req.ip ?? "unknown";
-    const identifier = ip;
-    const { success } = await ratelimit.limit(identifier);
+    const { success } = await reviewsApiRatelimit.limit(
+      getClientIp(req.headers, req.ip)
+    );
     if (!success) {
       return NextResponse.json(
         { error: "Rate limit exceeded. Please try again later." },
@@ -24,43 +25,55 @@ export async function GET(
       );
     }
 
-    // Get API key from Authorization header
     const authHeader = req.headers.get("authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
+    const apiKey = authHeader?.startsWith("Bearer ")
+      ? authHeader.slice("Bearer ".length).trim()
+      : "";
+    if (!apiKey) {
       return NextResponse.json(
         { error: "Missing or invalid authorization header" },
         { status: 401 }
       );
     }
-    const apiKey = authHeader.split(" ")[1];
 
-    // Verify API key
     const user = await prisma.user.findUnique({
       where: { apiKey },
+      select: { id: true },
     });
-
     if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized to access this project" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
     }
 
-    // Parse and validate query parameters
-    const { searchParams } = new URL(req.url);
-    const validatedQuery = querySchema.parse({
-      page: searchParams.get("page"),
-      limit: searchParams.get("limit"),
+    if (!objectIdRegex.test(params.projectId)) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+
+    const membership = await prisma.member.findFirst({
+      where: { projectId: params.projectId, userId: user.id },
+      select: { id: true },
     });
+    if (!membership) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
 
-    const skip = (validatedQuery.page - 1) * validatedQuery.limit;
+    const { searchParams } = new URL(req.url);
+    const parsed = querySchema.safeParse({
+      page: searchParams.get("page") ?? undefined,
+      limit: searchParams.get("limit") ?? undefined,
+    });
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid page or limit" },
+        { status: 400 }
+      );
+    }
+    const { page, limit } = parsed.data;
 
-    // Get reviews with pagination
     const [reviews, total] = await Promise.all([
       prisma.review.findMany({
         where: { projectId: params.projectId },
-        skip,
-        take: validatedQuery.limit,
+        skip: (page - 1) * limit,
+        take: limit,
         orderBy: { createdAt: "desc" },
       }),
       prisma.review.count({
@@ -72,9 +85,9 @@ export async function GET(
       reviews,
       pagination: {
         total,
-        pages: Math.ceil(total / validatedQuery.limit),
-        page: validatedQuery.page,
-        limit: validatedQuery.limit,
+        pages: Math.ceil(total / limit),
+        page,
+        limit,
       },
     });
   } catch (error) {

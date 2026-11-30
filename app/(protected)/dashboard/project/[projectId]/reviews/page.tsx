@@ -16,8 +16,8 @@ async function ReviewPage({ params }: Props) {
   const queryClient = new QueryClient();
 
   await queryClient.prefetchQuery({
-    queryKey: ["reviews", params.projectId],
-    queryFn: () => getReviews(params.projectId),
+    queryKey: ["posts", params.projectId, 1, ""],
+    queryFn: () => getReviews(params.projectId, "", 1),
   });
 
   return (

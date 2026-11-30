@@ -1,57 +1,44 @@
-import NextAuth from "next-auth";
-import authConfig from "@/auth/config";
+import { NextResponse, type NextRequest } from "next/server";
 
-const { auth } = NextAuth(authConfig);
+// Same check as better-auth's getSessionCookie(), without its Edge-incompatible imports.
+const SESSION_COOKIE = "reflecto.session_token";
+const hasSessionCookie = (req: NextRequest) =>
+  req.cookies.has(`__Secure-${SESSION_COOKIE}`) ||
+  req.cookies.has(SESSION_COOKIE);
 
 const publicRoutes = ["/", "/about", "/contact", "/review"];
-const authRoutes = ["/login"];
-const apiAuthPrefix = "/api/auth";
-const apiReviewPrefix = "/api/review";
+const authRoutes = [
+  "/login",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+];
+const publicApiPrefixes = [
+  "/api/auth",
+  "/api/review",
+  "/api/uploadthing",
+];
 const apiProjectReviewsPrefix = /^\/api\/projects\/[^/]+\/reviews/;
-const apiUploadthingPrefix = "/api/uploadthing";
-const apiStripeWebHookPrefix = "/api/webhook/stripe";
 
-export default auth((req) => {
-  const { nextUrl } = req;
-  const isLoggedIn = !!req.auth;
-
-  const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
-  const isApiReviewRoute = nextUrl.pathname.startsWith(apiReviewPrefix);
-  const isApiUploadthingRoute =
-    nextUrl.pathname.startsWith(apiUploadthingPrefix);
-  const isApiStripeWebhookRoute = nextUrl.pathname.startsWith(
-    apiStripeWebHookPrefix
-  );
-  const isApiProjectReviewsPrefix = apiProjectReviewsPrefix.test(
-    nextUrl.pathname
-  );
-  const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
-  const isAuthRoute = authRoutes.includes(nextUrl.pathname);
+export default function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
 
   if (
-    isApiAuthRoute ||
-    isApiReviewRoute ||
-    isApiUploadthingRoute ||
-    isApiStripeWebhookRoute ||
-    isApiProjectReviewsPrefix
+    publicApiPrefixes.some((p) => pathname.startsWith(p)) ||
+    apiProjectReviewsPrefix.test(pathname) ||
+    publicRoutes.includes(pathname) ||
+    authRoutes.includes(pathname)
   ) {
-    return;
+    return NextResponse.next();
   }
 
-  if (isAuthRoute) {
-    if (isLoggedIn) {
-      return Response.redirect(new URL("/", req.url));
-    }
-    return;
+  if (!hasSessionCookie(req)) {
+    return NextResponse.redirect(new URL("/login", req.url));
   }
+  return NextResponse.next();
+}
 
-  if (!isLoggedIn && !isPublicRoute) {
-    return Response.redirect(new URL("/login", req.url));
-  }
-  return;
-});
-
-// Configuration for the middleware matcher
 export const config = {
   matcher: ["/((?!.*\\..*|_next).*)", "/", "/(api|trpc)(.*)"],
 };

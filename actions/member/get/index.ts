@@ -12,9 +12,12 @@ export async function getMembers(projectId: string) {
     const members = await prisma.member.findMany({
       where: {
         projectId,
+        project: { members: { some: { userId: session.user.id } } },
       },
       include: {
-        user: true,
+        user: {
+          select: { id: true, username: true, email: true, image: true },
+        },
       },
     });
 

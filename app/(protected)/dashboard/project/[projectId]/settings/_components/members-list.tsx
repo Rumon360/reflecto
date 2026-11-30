@@ -1,6 +1,8 @@
 "use client";
 
 import { Member, User } from "@prisma/client";
+
+type MemberUser = Pick<User, "id" | "username" | "email" | "image">;
 import {
   Table,
   TableBody,
@@ -29,7 +31,7 @@ import { deleteMemberSchema } from "@/actions/member/delete/schema";
 import { toast } from "sonner";
 
 type Props = {
-  members?: (Member & { user: User })[];
+  members?: (Member & { user: MemberUser })[];
 };
 
 function MembersList({ members }: Props) {

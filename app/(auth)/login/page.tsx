@@ -1,27 +1,32 @@
-import React from "react";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import Logo from "@/components/logo";
-import LoginButton from "../_components/login-button";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import AuthCard from "../_components/auth-card";
+import SignInForm from "../_components/sign-in-form";
 
-async function LoginPage() {
+export const metadata = { title: "Sign in" };
+
+function LoginPage() {
   return (
-    <Card className="w-full max-w-md shadow-lg">
-      <CardHeader>
-        <Logo className="text-2xl border-b pb-2" />
-      </CardHeader>
-      <CardContent>
-        <p className="text-start mb-4 text-muted-foreground">
-          To proceed with the next steps, we kindly ask you to sign in using
-          your Google account.
-        </p>
-        <LoginButton />
-        <Button asChild variant={"link"} className="mt-2 px-0">
-          <Link href="/">Go back</Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <AuthCard
+      title="Sign in"
+      description="Welcome back. Sign in with your email and password."
+      footer={
+        <>
+          <p>
+            New to Reflecto?{" "}
+            <Link href="/sign-up" className="underline">
+              Create an account
+            </Link>
+          </p>
+          <p>
+            <Link href="/" className="underline">
+              Go back
+            </Link>
+          </p>
+        </>
+      }
+    >
+      <SignInForm />
+    </AuthCard>
   );
 }
 

@@ -45,7 +45,7 @@ function ReviewViewCard({ review, setIsOpen }: ReviewViewCardProps) {
       )}
       <CardContent className="p-4 space-y-4 w-full">
         {review.image && (
-          <div className="relative w-full aspect-[9/4] overflow-hidden rounded-lg">
+          <div className="relative w-full aspect-[9/4] overflow-hidden rounded-lg outline outline-1 -outline-offset-1 outline-[oklch(0_0_0/0.1)] dark:outline-[oklch(1_0_0/0.1)]">
             <Image
               src={review.image}
               alt="Review Image"

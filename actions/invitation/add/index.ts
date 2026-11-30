@@ -4,7 +4,7 @@ import { z } from "zod";
 import { addMemberSchema } from "./schema";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { Role, SubscriptionPlan } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { DiscordClient } from "@/lib/discord";
 
@@ -57,14 +57,6 @@ export async function addMember(data: z.infer<typeof addMemberSchema>) {
       return { error: "Project admin not found" };
     }
 
-    const adminSubscription = await prisma.subscription.findUnique({
-      where: { userId: adminOfProject.userId },
-    });
-
-    if (adminSubscription?.plan === SubscriptionPlan.FREE) {
-      return { error: "The owner of the project has a free plan" };
-    }
-
     if (
       invitation.project.members.some(
         (member) => member.user.id === session.user.id
@@ -73,13 +65,23 @@ export async function addMember(data: z.infer<typeof addMemberSchema>) {
       return { error: "User is already a member of this project" };
     }
 
-    await prisma.member.create({
-      data: {
-        projectId,
-        userId: session.user.id,
-        role: Role.MEMBER,
-      },
-    });
+    try {
+      await prisma.member.create({
+        data: {
+          projectId,
+          userId: session.user.id,
+          role: Role.MEMBER,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        return { error: "User is already a member of this project" };
+      }
+      throw error;
+    }
 
     const adminDiscordId = adminOfProject.user.discordId;
     if (adminDiscordId) {

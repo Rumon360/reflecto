@@ -6,8 +6,7 @@ import { auth } from "@/auth";
 import { createProjectSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { Role, SubscriptionPlan } from "@prisma/client";
-import { subscriptionPlansData } from "@/lib/data";
+import { Role } from "@prisma/client";
 
 export async function createProject(data: z.infer<typeof createProjectSchema>) {
   const session = await auth();
@@ -27,32 +26,16 @@ export async function createProject(data: z.infer<typeof createProjectSchema>) {
   const { title, description, url } = result.data;
 
   try {
-    const subscription = await prisma.subscription.findUnique({
-      where: {
-        userId: session.user.id,
-      },
-      include: {
-        user: true,
-      },
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { isProfileCompleted: true },
     });
 
-    if (!subscription?.user.isProfileCompleted) {
+    if (!user?.isProfileCompleted) {
       return { error: "You must complete your profile to create a project" };
     }
 
-    if (subscription.plan === SubscriptionPlan.FREE) {
-      const projects = await prisma.project.count({
-        where: {
-          members: { some: { userId: session.user.id } },
-        },
-      });
-
-      if (projects >= subscriptionPlansData.limits) {
-        return { error: "You have reached the maximum number of projects" };
-      }
-    }
-
-    const createdProject = await prisma.project.create({
+    await prisma.project.create({
       data: {
         title,
         description,
@@ -63,23 +46,13 @@ export async function createProject(data: z.infer<typeof createProjectSchema>) {
             role: Role.ADMIN,
           },
         },
+        reviewForm: { create: {} },
       },
-      include: {
-        members: true,
-      },
-    });
-
-    await prisma.reviewForm.create({
-      data: { projectId: createdProject.id },
     });
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
     console.error("Project creation error:", error);
-    if (error instanceof Error) {
-      return { error: error.message };
-    } else {
-      return { error: "Internal server error" };
-    }
+    return { error: "Internal server error" };
   }
 }

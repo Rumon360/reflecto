@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 
 export async function getReviews(
   projectId: string,
@@ -16,7 +17,17 @@ export async function getReviews(
   }
 
   try {
-    const whereClause = {
+    const search = query?.trim();
+    const rating = Number(search);
+    const searchFilters: Prisma.ReviewWhereInput[] = search
+      ? [
+          { name: { contains: search, mode: "insensitive" } },
+          { email: { contains: search, mode: "insensitive" } },
+          ...(Number.isInteger(rating) ? [{ rating: { equals: rating } }] : []),
+        ]
+      : [];
+
+    const whereClause: Prisma.ReviewWhereInput = {
       projectId,
       project: {
         members: {
@@ -25,11 +36,7 @@ export async function getReviews(
           },
         },
       },
-      OR: [
-        { name: { contains: query || "" } },
-        { email: { contains: query || "" } },
-        { rating: { equals: parseInt(query || "0") } },
-      ],
+      ...(searchFilters.length > 0 && { OR: searchFilters }),
     };
 
     const [reviews, totalReviews] = await Promise.all([

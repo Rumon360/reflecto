@@ -1,14 +1,30 @@
-**Project: Reflecto - Real-Time Feedback Platform**
+# Reflecto
 
-Developed **Reflecto**, a real-time feedback platform using modern web technologies:
+Reflecto is a free tool for collecting feedback. Create a project, share its review link, and see every review in one dashboard.
 
-- **Frontend**: Built with **Next.js 14**, **Tailwind CSS**, and **shadcn/ui** for a responsive, polished UI.
-- **Backend & Authentication**: Integrated **Auth.js** for secure user authentication, and used **Prisma** with **MongoDB** for scalable data management.
-- **API Routes**:
-  - **Review Fetching**: Created a custom **Next.js API route** to allow users to fetch reviews via API keys with **pagination** support, delivering responses in **JSON format**.
-  - **Review Submission**: Developed another **API route** for submitting user reviews, ensuring smooth and secure data handling.
-- **Real-Time Data Fetching**: Utilized **Tanstack/react-query** to efficiently manage review data fetching with pagination.
-- **Payments & Storage**: Integrated **Stripe** for payments, **Upstash** for rate-limiting, and **Uploadthing** for secure file storage.
-- **Notifications**: Set up real-time **Discord** notifications to alert users about new feedback or member activity.
+## What it does
 
-Reflecto enables users to capture, manage, and analyze feedback in real-time, providing an intuitive and scalable platform for feedback collection and insights.
+- Each project gets its own review form. You choose which fields to show.
+- Invite teammates to a project with a link.
+- Search and manage reviews from the dashboard.
+- Read your reviews from your own code with an API key.
+- Get a Discord message when a new review comes in (optional).
+
+## Built with
+
+- **Next.js 14**, **Tailwind CSS** and **shadcn/ui**
+- **better-auth** for email and password sign-in, with emails sent by **Resend**
+- **Prisma** with **MongoDB**
+- **TanStack Query** for loading reviews
+- **Upstash** for rate limiting and **UploadThing** for images
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env   # fill in the values
+npx prisma db push
+npm run dev
+```
+
+Then open http://localhost:3000. Each setting in `.env.example` has a short note explaining it.

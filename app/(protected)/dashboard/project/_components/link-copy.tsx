@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 function LinkCopy({ token }: { token: string }) {
   const [isCopied, setIsCopied] = useState(false);
@@ -55,11 +56,24 @@ function LinkCopy({ token }: { token: string }) {
                 aria-label={isCopied ? "Copied" : "Copy link"}
                 title="Copy link to clipboard"
               >
-                {isCopied ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
+                <span className="relative grid size-4 place-items-center">
+                  <Copy
+                    className={cn(
+                      "absolute size-4 transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)]",
+                      isCopied
+                        ? "opacity-0 scale-[0.25] blur-[4px]"
+                        : "opacity-100 scale-100 blur-0"
+                    )}
+                  />
+                  <Check
+                    className={cn(
+                      "absolute size-4 text-green-600 transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] dark:text-green-500",
+                      isCopied
+                        ? "opacity-100 scale-100 blur-0"
+                        : "opacity-0 scale-[0.25] blur-[4px]"
+                    )}
+                  />
+                </span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>

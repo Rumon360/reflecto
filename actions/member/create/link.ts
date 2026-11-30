@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { Role, SubscriptionPlan } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { z } from "zod";
 import { generateInvitationLinkSchema } from "./schema";
 
@@ -14,24 +14,6 @@ export async function generateInvitationLink(
 
     if (!session) {
       return { error: "Unauthorized" };
-    }
-
-    const subscription = await prisma.subscription.findUnique({
-      where: {
-        userId: session.user.id,
-      },
-    });
-
-    if (!subscription) {
-      return {
-        error: "Something went wrong!",
-      };
-    }
-
-    if (subscription?.plan === SubscriptionPlan.FREE) {
-      return {
-        error: `Upgrade to "PRO" to add members`,
-      };
     }
 
     const result = generateInvitationLinkSchema.safeParse(data);

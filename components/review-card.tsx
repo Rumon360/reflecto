@@ -201,11 +201,18 @@ function ReviewCard({
                           <FormLabel>{label}</FormLabel>
                           <FormControl>
                             {type === "rating" ? (
-                              <div className="flex items-center space-x-2">
+                              <div
+                                className="flex items-center -ml-3"
+                                role="group"
+                                aria-label="Rating"
+                              >
                                 {[1, 2, 3, 4, 5].map((star) => (
                                   <button
                                     type="button"
                                     key={star}
+                                    aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                                    aria-pressed={Number(field.value) === star}
+                                    className="size-11 flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() =>
                                       field.onChange(star.toString())
                                     }
